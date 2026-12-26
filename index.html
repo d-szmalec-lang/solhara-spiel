@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Solhara</title>
+<meta name="claude:search" content="Solhara, ein originales Echtzeitstrategiespiel in einer Wüstenwelt für iPad und Touch. Drei Kampagnen mit 27 Missionen, freies Gefecht gegen Computergegner, drei Fraktionen: Tiefbohr-Union, Glaswächter, Meridian-Flotte. Lumit-Kristalle abbauen, Basis bauen, Infanterie, Fahrzeuge und Panzer führen, Gebäude übernehmen, Geleitzüge schützen, Festungen belagern. Speichern und Weiterspielen. Isometrische 2,5D-Grafik mit Dünen und Felsplateaus. RTS, Wüsten-Strategie, Panzer-Spiel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Solhara">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1b12">
+  <script type="module" crossorigin src="./assets/index-CP71N5nI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B9gxbnHZ.css">
+</head>
+<body>
+<main id="game" aria-label="Spielfeld"></main>
+
+<div id="hud">
+  <button id="perf" aria-expanded="false" aria-label="Leistungsanzeige"><b id="fps">–</b> FPS<span>Zoom <b id="zoom">100 %</b></span></button>
+  <pre id="perf-detail" hidden></pre>
+  <section id="res" aria-label="Vorräte">
+    <div><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM15 9.500a3.500 3.500 0 1 0 0 5"/></svg>Credits</span><b id="credits">0</b></div>
+    <div id="store"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 6-5 12-5-12zM7 9h10M12 9v12"/></svg>Lager <em id="store-state"></em></span><b><i id="stored">0</i> / <i id="capacity">0</i></b><div class="hp"><i id="store-bar"></i></div></div>
+    <div id="fleet"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h14l4-5h-5V6H6v5H3zM7 19.500h.01M12 19.500h.01M16 19.500h.01"/></svg>Klauber</span><b><i id="fleet-active">0</i> / <i id="fleet-all">0</i></b></div>
+    <div id="power"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 9-12h-6z"/></svg>Energie <em id="power-state">Stabil</em></span><b><i id="used">0</i> / <i id="made">0</i></b><div class="hp"><i id="power-bar"></i></div></div>
+  </section>
+  <canvas id="minimap" role="img" aria-label="Karte, antippen führt die Kamera dorthin"></canvas>
+  <button id="pause" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause</button>
+  <button id="build-toggle" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10zM9 20v-6h6v6"/></svg>Bauen</button>
+  <aside id="menu" aria-label="Bauen und Ausbilden">
+    <div id="tabs" role="tablist"></div>
+    <ul id="build-list" class="list"></ul>
+    <div id="unit-pane" hidden>
+      <div id="queue">
+        <div class="line"><span id="q-title"></span><button id="q-pause" aria-pressed="false">Anhalten</button></div>
+        <div id="q-list"></div>
+        <div id="q-into"><span>Neue Einheiten in Gruppe</span><div id="q-groups"></div></div>
+      </div>
+      <ul id="unit-list" class="list"></ul>
+    </div>
+    <div id="test-pane" hidden>
+      <div id="t-side" class="seg"></div>
+      <p>Truppe wählen, dann auf die Karte tippen</p>
+      <div id="t-units" class="chips"></div>
+      <p>Gebäude</p>
+      <div id="t-builds" class="chips"></div>
+      <p>Luft und Wüste</p>
+      <div id="t-wild" class="chips"></div>
+      <button id="t-numbers" aria-pressed="true">Schadenszahlen</button>
+      <button id="t-assault">Gegner greifen an</button>
+      <button id="t-heal">Alle instand setzen</button>
+      <button id="t-clear">Testtruppen entfernen</button>
+    </div>
+  </aside>
+  <section id="goals" aria-label="Missionsziele" hidden>
+    <button id="goals-toggle" aria-expanded="true"><b id="goals-count">Ziele</b><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div id="goals-timers"></div>
+    <div id="goals-main"></div>
+    <div id="goals-extra" hidden></div>
+  </section>
+  <button id="radio" role="status"><svg viewBox="0 0 24 24"><path d="M12 13v7M8.500 20h7M12 11.500v.01M8 15a5.500 5.500 0 0 1 0-7M16 8a5.500 5.500 0 0 1 0 7M5 17.500a9.500 9.500 0 0 1 0-12M19 5.500a9.500 9.500 0 0 1 0 12"/></svg><span id="radio-text"></span><em id="radio-go">Zeigen</em></button>
+  <p id="hint" role="status"></p>
+  <button id="alert" role="alert" hidden><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.01"/></svg><span id="alert-text"></span></button>
+  <section id="foe" aria-label="Angetippter Gegner">
+    <h2 id="f-name"></h2><div class="hp"><i id="f-bar"></i></div>
+    <p><b id="f-hp"></b><span id="f-state"></span></p><p id="f-armor"></p>
+  </section>
+  <section id="unit" aria-label="Ausgewählte Einheiten">
+    <div class="top">
+      <div id="u-types"></div>
+      <div class="head"><h2><span id="u-emblem"></span><span id="u-name"></span></h2><p id="u-role"></p><p id="u-weapon"></p></div>
+      <div class="vals"><p id="status">Bereit</p><div class="hp"><i id="hp-bar"></i></div><p>Trefferpunkte <b id="hp"></b></p><p>Tempo <b id="u-speed"></b></p></div>
+      <button id="deselect" aria-label="Auswahl aufheben"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="bottom">
+      <div class="set"><span>Gruppe</span><div id="u-assign"></div></div>
+      <div id="u-form"></div>
+      <button id="unfold" hidden>Entfalten</button>
+      <button id="destruct" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5-2-2 5 5 2-5 2 1 5-5-2-3 4-2-5-5 1 3-4-4-3 5-1-1-5 4 3z"/></svg><span id="destruct-label"></span></button>
+    </div>
+  </section>
+  <nav id="groups" aria-label="Kontrollgruppen"></nav>
+  <div id="frame" hidden></div>
+  <section id="kinfo" aria-label="Ausgewählter Klauber">
+    <div class="head"><h2 id="k-name">Klauber</h2><p>Lumit-Sammler</p></div>
+    <div class="vals"><p id="k-state">Bereit</p><div class="hp"><i id="k-bar"></i></div><p>Ladung <b id="k-load"></b></p></div>
+    <button id="k-home"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 13l3 3 3-3M12 8v8"/></svg>Zur Schmelze</button>
+    <button id="k-stop"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>Halt</button>
+    <button id="k-auto" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>Automatik</button>
+    <button id="k-rescue"><svg viewBox="0 0 24 24"><path d="M12 3v7M5 6l7 4 7-4M7 13h10v5H7zM5 21h14"/></svg><span id="k-rescue-label">Retten</span></button>
+  </section>
+  <section id="ainfo" aria-label="Ausgewählter Kranich">
+    <div class="head"><h2 id="a-name">Kranich</h2><p>Transportflieger</p></div>
+    <div class="vals"><p id="a-state">Bereit</p><p id="a-task"></p><p>Offene Aufträge <b id="a-open">0</b></p></div>
+    <button id="a-auto" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>Automatik</button>
+  </section>
+  <section id="binfo" aria-label="Ausgewähltes Gebäude">
+    <div class="head"><h2 id="b-name">Hauptwerk</h2><p id="b-info"></p></div>
+    <div class="vals"><p id="b-state">Bereit</p><div class="hp"><i id="b-bar"></i></div><p>Trefferpunkte <b id="b-hp"></b></p><p id="b-plates"></p></div>
+    <button id="order" hidden><svg viewBox="0 0 24 24"><path d="M3 17h13l4-5h-5V7H5v5H3zM12 10v0"/><circle cx="7" cy="18" r="2"/><circle cx="15" cy="18" r="2"/></svg><span id="order-label"></span></button>
+    <button id="rally" hidden aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 21V4l11 4-11 4"/></svg>Sammelpunkt</button>
+    <button id="repair" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 1 5-2l-3 3 1 2 2 1 3-3a4 4 0 0 1-6 5l-8 8-3-3 8-8a4 4 0 0 1 1-3z"/></svg><span id="repair-label">Reparieren</span></button>
+    <button id="sell"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg><span id="sell-label">Verkaufen</span></button>
+  </section>
+  <section id="place" aria-label="Standort wählen">
+    <div><h2 id="place-name"></h2><p id="place-msg" role="status"></p></div>
+    <button id="place-cancel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Zurück</button>
+    <button id="place-ok"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>Hier bauen</button>
+  </section>
+  <nav id="actions" aria-label="Befehle">
+    <button id="center"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/></svg>Kamera</button>
+    <button id="box" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M12 4h2M18 4h2v4M20 12v2M20 18v2h-4M12 20h-2M6 20H4v-4M4 12v-1"/></svg>Rahmen</button>
+    <button id="move" disabled aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Bewegen</button>
+    <button id="advance" disabled aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20L15 9M9 8h7v7"/><circle cx="18" cy="6" r="3"/></svg>Vorstoß</button>
+    <button id="guard" disabled aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><circle cx="12" cy="11.500" r="3"/></svg>Bewachen</button>
+    <button id="patrol" disabled aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h13l-3-4M20 15H7l3 4"/></svg>Patrouille</button>
+    <button id="hold" disabled aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8h10M5 15a7 5 0 0 0 14 0"/></svg>Stellung</button>
+    <button id="stop" disabled><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>Halt</button>
+    <button id="fire" disabled aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>Angriff</button>
+  </nav>
+</div>
+
+<div id="pause-panel" role="dialog" aria-label="Pause">
+  <h2>Pause</h2>
+  <p id="pause-info"></p>
+  <ul id="pause-foes"></ul>
+  <button id="resume">Weiterspielen</button>
+  <button id="save" hidden>Speichern</button>
+  <button id="options-open">Einstellungen</button>
+  <button id="restart">Neu beginnen</button>
+  <button id="to-menu">Hauptmenü</button>
+</div>
+
+<section id="end" role="dialog" aria-labelledby="end-title">
+  <h2 id="end-title"></h2>
+  <p id="end-reason"></p>
+  <p id="end-time"></p>
+  <table id="end-table"></table>
+  <div class="row"><button id="end-again">Noch einmal</button><button id="end-view">Karte ansehen</button><button id="end-menu">Hauptmenü</button></div>
+</section>
+
+<div id="loader">
+  <i class="sun" aria-hidden="true"></i>
+  <svg class="dunes" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#a85a2c" d="M0 190C200 90 330 110 520 200S900 260 1200 120V500H0z"/>
+    <path fill="#7a3c20" d="M0 330C180 250 300 210 470 290S820 400 1200 240V500H0z"/>
+    <path fill="#3b1d13" d="M0 420C260 330 480 390 700 420S1040 420 1200 370V500H0z"/>
+  </svg>
+  <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-ore" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#14806f"/><stop offset="1" stop-color="#a6fff0"/></linearGradient>
+      <linearGradient id="g-hull" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b3821"/><stop offset=".55" stop-color="#3f2016"/><stop offset="1" stop-color="#28120c"/></linearGradient>
+    </defs>
+    <!-- Schmelze mit Kühlturm und Rampe -->
+    <g fill="url(#g-hull)">
+      <path d="M92 330l14-96h42l14 96zM170 330v-66l58-24 58 24v66zM296 330v-40h70l26 40z"/>
+      <path d="M214 240v-64h22v64zM246 246v-40h14v46z"/>
+    </g>
+    <g fill="#e9a55c" opacity=".85"><path d="M184 282h16v9h-16zM208 282h16v9h-16zM232 282h16v9h-16zM256 282h16v9h-16zM310 304h34v6h-34z"/></g>
+    <path d="M106 236h42" stroke="#8dfbe6" stroke-width="5"/>
+    <g fill="#5b2c1b" opacity=".45" class="smoke"><circle cx="225" cy="160" r="14"/><circle cx="240" cy="136" r="19"/><circle cx="262" cy="108" r="25"/></g>
+    <!-- Kristallfeld -->
+    <g fill="url(#g-ore)"><path d="M842 372l12-62 18 58zM868 376l24-104 26 102zM912 378l16-58 20 60zM946 384l8-36 16 38z"/></g>
+    <g fill="#e7fffb" opacity=".6"><path d="M890 282l-13 90 9 2zM853 318l-8 52 6 2zM927 328l-10 48 6 1z"/></g>
+    <!-- Panzer auf dem Kamm -->
+    <g fill="#26110b">
+      <path d="M560 402l14-24h132l20 24-16 18H574z"/><path d="M604 378l12-24h62l14 24z"/><path d="M676 359h104v7H676z"/><path d="M776 356h14v13h-14z"/><path d="M640 354v-34h3v34z"/>
+    </g>
+    <g fill="#4d281a"><circle cx="588" cy="409" r="8"/><circle cx="612" cy="411" r="8"/><circle cx="636" cy="411" r="8"/><circle cx="660" cy="411" r="8"/><circle cx="684" cy="409" r="8"/></g>
+    <path d="M616 354h62" stroke="#ffcf94" stroke-width="2.500"/><path d="M574 378h132" stroke="#c07a45" stroke-width="2"/>
+    <path fill="#2a130c" d="M0 440C260 372 480 412 700 420S1040 440 1200 396V500H0z"/>
+  </svg>
+  <svg class="flyer" viewBox="0 0 120 46" aria-hidden="true"><path fill="#4a2718" d="M46 16h30l12 9-12 8H46l-12-8zM8 12h34v4H8zM78 12h34v4H78zM22 6h6v10h-6zM92 6h6v10h-6zM50 33h4v9h-4zM68 33h4v9h-4z"/></svg>
+  <h1>Solhara</h1>
+  <div class="track"><i id="bar"></i></div>
+  <p id="load-label" role="status">Wird geladen</p>
+  <p id="m-news" role="status" hidden></p>
+  <button id="load-menu">Zurück zum Hauptmenü</button>
+  <nav id="main-menu" aria-label="Hauptmenü">
+    <button id="m-resume" hidden></button>
+    <button id="m-campaign">Kampagne</button>
+    <button id="m-skirmish">Gefecht</button>
+    <button id="m-practice">Übung</button>
+    <button id="m-options">Einstellungen</button>
+  </nav>
+</div>
+
+<section id="choose" aria-labelledby="c-title">
+  <header><button id="c-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Zurück</button><h2 id="c-title">Deine Fraktion</h2><button id="c-resume" hidden></button></header>
+  <div id="c-list" role="group" aria-label="Fraktion"></div>
+  <footer><button id="c-next">Weiter</button></footer>
+</section>
+
+<section id="setup" aria-labelledby="s-title">
+  <header><button id="s-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Zurück</button><h2 id="s-title">Gefecht</h2></header>
+  <div id="s-maps" role="group" aria-label="Karte"></div>
+  <div class="foes"><h3>Gegner</h3><button id="s-add">Gegner hinzufügen</button></div>
+  <ul id="s-rivals"></ul>
+  <footer>
+    <div class="opt"><h3>Startgeld</h3><div id="s-credits"></div></div>
+    <div class="opt"><h3>Ziel</h3><div id="s-rule"></div></div>
+    <div class="opt"><h3>Mahlgründe</h3><div id="s-worms"></div></div>
+    <div class="opt"><h3>Du spielst</h3><button id="s-faction"></button></div>
+    <button id="s-start">Start</button>
+  </footer>
+</section>
+<section id="campaigns" class="steel" aria-labelledby="g-title">
+  <header><button id="g-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Zurück</button><h2 id="g-title">Kampagnen</h2></header>
+  <p id="g-note" role="status" hidden></p>
+  <div id="g-list"></div>
+  <button id="g-resume" class="plate" hidden></button>
+</section>
+
+<section id="missions" class="steel" aria-labelledby="l-title">
+  <header><button id="l-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Kampagnen</button><h2 id="l-title"></h2><p id="l-info"></p></header>
+  <div id="l-list"></div>
+</section>
+
+<section id="briefing" class="steel" aria-labelledby="i-title">
+  <header><button id="i-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Missionen</button><h2 id="i-title"></h2><p id="i-side"></p></header>
+  <div class="cols">
+    <div class="left">
+      <canvas id="i-map" class="plate" width="1120" height="560" role="img" aria-label="Karte des Einsatzgebiets"></canvas>
+      <div class="ready plate">
+        <h3>Einheiten</h3><div id="i-units" class="names"></div>
+        <h3>Gebäude</h3><div id="i-builds" class="names"></div>
+        <p id="i-money"></p>
+      </div>
+    </div>
+    <div class="right">
+      <div class="plate orders"><h3>Lage</h3><p id="i-situation"></p><h3>Auftrag</h3><p id="i-text"></p></div>
+      <div class="plate orders"><h3>Hauptziele</h3><ul id="i-goals" class="goal-list"></ul><h3 id="i-extra-title">Zusatzziele</h3><ul id="i-extra" class="goal-list"></ul></div>
+    </div>
+  </div>
+  <footer><div class="level"><div id="i-level"></div><p id="i-level-info"></p></div><button id="i-resume" hidden></button><button id="i-start">Einsatz beginnen</button></footer>
+</section>
+
+<section id="options" class="steel" role="dialog" aria-labelledby="o-title">
+  <header><button id="o-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Fertig</button><h2 id="o-title">Einstellungen</h2></header>
+  <h3>Grafik</h3>
+  <div id="o-profiles" role="group" aria-label="Grafikprofil"></div>
+  <p id="o-note" role="status"></p>
+  <button id="o-auto" class="plate" aria-pressed="true"><i aria-hidden="true"></i><b>Automatisch anpassen</b><span id="o-auto-text"></span></button>
+  <h3>Ton</h3>
+  <div class="plate" id="o-sound"><button id="o-mute" aria-pressed="false"></button><div id="o-volumes"></div></div>
+  <div class="o-pair">
+    <div><h3>Spielstände</h3><div class="plate o-box"><div class="o-keys"><button id="o-export">In Datei sichern</button><button id="o-import">Datei einlesen</button><button id="o-undo" hidden>Einlesen rückgängig</button></div><p id="o-saves-note" role="status"></p><input id="o-file" type="file" accept=".json,application/json" hidden></div></div>
+    <div><h3>App</h3><div class="plate o-box"><div class="o-keys"><button id="o-install" hidden>Als App installieren</button><button id="o-update" hidden>Neue Fassung übernehmen</button></div><p id="o-app-note" role="status"></p></div></div>
+  </div>
+</section>
+<section id="fault" role="alertdialog" aria-labelledby="fault-title" aria-describedby="fault-text">
+  <div class="plate"><h2 id="fault-title"></h2><p id="fault-text"></p><p id="fault-detail"></p><div id="fault-actions"></div></div>
+</section>
+<section id="finale" role="dialog" aria-label="Abspann">
+  <canvas></canvas>
+  <div id="f-words" aria-live="polite"></div>
+  <p id="f-hint">Tippen blättert weiter</p>
+  <button id="f-skip">Überspringen</button><button id="f-end" hidden>Zur Auswertung</button>
+</section>
+<section id="result" class="steel" role="dialog" aria-labelledby="r-title">
+  <div class="sheet">
+    <p id="r-name"></p>
+    <h2 id="r-title"></h2>
+    <p id="r-reason"></p>
+    <ul id="r-goals" class="goal-list"></ul>
+    <div id="r-stats"></div>
+    <div id="r-finale" hidden></div>
+    <p id="r-note"></p>
+    <div class="row"><button id="r-next">Nächste Mission</button><button id="r-again">Noch einmal</button><button id="r-view">Karte ansehen</button><button id="r-menu">Zur Kampagne</button></div>
+  </div>
+</section>
+</body>
+</html>
